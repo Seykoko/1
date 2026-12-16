@@ -251,7 +251,7 @@ async function testAllStylesReadcheck(styles) {
   const browser = await launchHeadlessBrowser();
   const failures = [];
   try {
-    const batchSize = 4;
+    const batchSize = 2;
     for (let i = 0; i < styles.length; i += batchSize) {
       const batch = styles.slice(i, i + batchSize);
       const results = await Promise.all(
