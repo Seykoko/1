@@ -1,7 +1,7 @@
 name: Render 3D Car Engine Cutaway
 on:
   push:
-    branches: [video/3d-car-engine-cutaway]
+    branches: [main, video/3d-car-engine-cutaway]
     paths:
       - "projects/3d-car-engine-cutaway/**"
       - ".github/workflows/3d-car-engine-cutaway.yml"
