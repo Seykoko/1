@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inside a Car Engine — 3D Cutaway</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:#f4f7fb;font-family:Arial,sans-serif}canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:5%;top:7%;pointer-events:none;text-shadow:0 2px 12px #000}#kicker{font-size:clamp(12px,1.2vw,22px);letter-spacing:.22em;color:#79d6e8;font-weight:700}
+#headline{font-size:clamp(28px,4vw,72px);font-weight:800;line-height:1.02;margin-top:12px}#sub{font-size:clamp(13px,1.3vw,24px);color:#c5d2df;margin-top:12px}
+#label{position:absolute;right:5%;bottom:8%;font-size:clamp(13px,1.2vw,22px);color:#9be4ef;letter-spacing:.08em;text-align:right;pointer-events:none}
+</style></head><body>
+<div id="hud"><div id="kicker">MECHANICAL ANATOMY / 01</div><div id="headline">INSIDE THE<br>ENGINE</div><div id="sub">Four cylinders. One synchronized machine.</div></div>
+<div id="label">CUTAWAY VIEW · INLINE-4<br><span id="phase">POWER IN MOTION</span></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101923);scene.fog=new THREE.Fog(0x101923,18,38);
+const camera=new THREE.PerspectiveCamera(34,16/9,.1,100);camera.position.set(8,6.5,10);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(1920,1080);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xcceeff,0x26313c,2.1));const key=new THREE.DirectionalLight(0xffe2bd,3.2);key.position.set(7,10,6);key.castShadow=true;scene.add(key);const rim=new THREE.DirectionalLight(0x3ba8d0,2.4);rim.position.set(-7,3,-6);scene.add(rim);
+const mat=(c,m=.45,r=.35,tr=false,o=1)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,transparent:tr,opacity:o});
+const alloy=mat(0x718596,.8,.28),dark=mat(0x263746,.65,.34),steel=mat(0xb8c7d2,.9,.2),copper=mat(0xd77b43,.7,.26),red=mat(0xe75d48,.45,.3),glass=mat(0x4b9db2,.35,.2,true,.16),gold=mat(0xe6b85c,.7,.24);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x17232e,.2,.8));floor.rotation.x=-Math.PI/2;floor.position.y=-2.2;floor.receiveShadow=true;scene.add(floor);
+const engine=new THREE.Group();scene.add(engine);
+function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cyl(parent,r1,r2,len,material,x,y,z,rx=0,rz=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,32),material);m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+box(engine,5.2,1.25,2.3,dark,0,-.25,0);box(engine,5.35,.28,2.45,alloy,0,.48,0);box(engine,5.45,.18,2.55,steel,0,-.96,0);
+const pistons=[],rods=[],throws=[];
+for(let i=0;i<4;i++){const x=-1.8+i*1.2;cyl(engine,.47,.47,1.45,alloy,x,.55,0);cyl(engine,.405,.405,.1,glass,x,.48,0);
+ const p=new THREE.Group();p.position.set(x,-.02,0);engine.add(p);cyl(p,.34,.34,.28,steel,0,0,0);for(let k=-1;k<=1;k+=2)cyl(p,.035,.035,.3,dark,k*.2,-.15,0);pistons.push(p);
+ const rod=new THREE.Group();rod.position.set(x,-.55,0);engine.add(rod);cyl(rod,.09,.07,.82,copper,0,-.25,0);cyl(rod,.16,.16,.12,gold,0,-.64,0);rods.push(rod);
+ const th=new THREE.Group();th.position.set(x,-1.18,0);engine.add(th);cyl(th,.17,.17,.42,steel,0,0,0,Math.PI/2,0);throws.push(th);}
+for(const z of [-.78,.78]){cyl(engine,.12,.12,5,steel,0,1.18,z,0,Math.PI/2);for(let i=0;i<8;i++){const x=-2.25+i*.64;const l=cyl(engine,.19,.19,.18,gold,x,1.18,z,0,Math.PI/2);l.rotation.z=i%2?-.55:.55;}}
+box(engine,5.5,.2,1.9,glass,0,1.48,0);
+for(let i=0;i<4;i++){const x=-1.8+i*1.2;cyl(engine,.12,.12,.9,copper,x,.8,-1.15,Math.PI/2,0);cyl(engine,.11,.11,.8,red,x,0,1.25,Math.PI/2,0);}
+const crank=new THREE.Group();engine.add(crank);cyl(crank,.16,.16,5.2,steel,0,-1.2,0,0,Math.PI/2);for(let i=0;i<4;i++){const x=-1.8+i*1.2;cyl(crank,.23,.23,.5,gold,x,-1.2,0,Math.PI/2,0);}
+const flywheel=cyl(engine,.82,.82,.18,steel,2.9,-1.2,0,Math.PI/2,0);
+const shell=box(engine,5.7,2.5,2.8,glass,0,0,0);shell.material.side=THREE.DoubleSide;const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5.7,2.5,2.8)),new THREE.LineBasicMaterial({color:0x72d6e8,transparent:true,opacity:.55}));engine.add(edges);
+const phase=document.getElementById('phase');window.DUR=12;window.EXPLAINER_META={id:'car-engine-cutaway',title:'Inside the Engine'};
+window.seekTo=(t)=>{const time=Math.max(0,Math.min(12,t));engine.rotation.y=-.35+Math.min(1,time/3)*.55;shell.material.opacity=.16*(1-Math.max(0,Math.min(1,(time-1.5)/2)))+.025;shell.visible=time<8.8;
+ for(let i=0;i<4;i++){const a=time*5.2+i*Math.PI;pistons[i].position.y=-.02+Math.cos(a)*.36;rods[i].rotation.z=Math.sin(a)*.38;throws[i].rotation.z=time*5.2;}
+ crank.rotation.x=time*5.2;flywheel.rotation.x=time*5.2;phase.textContent=time<2.5?'THE OUTER CASING':time<5.5?'PISTONS & CONNECTING RODS':time<8.8?'CRANKSHAFT IN ROTATION':'FOUR STROKES. ONE CYCLE.';
+ camera.position.set(8+Math.sin(time*.18)*.4,6.5,10);camera.lookAt(0,0,0);renderer.render(scene,camera);};
+window.READY=true;window.seekTo(0);
+</script></body></html>

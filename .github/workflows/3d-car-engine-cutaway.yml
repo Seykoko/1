@@ -1,0 +1,47 @@
+name: Render 3D Car Engine Cutaway
+on:
+  push:
+    branches: [main, video/3d-car-engine-cutaway]
+    paths:
+      - "projects/3d-car-engine-cutaway/**"
+      - ".github/workflows/3d-car-engine-cutaway.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    name: Render 1080p MP4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install project dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright-core install chromium --with-deps
+      - name: Run repository tests
+        run: npm test
+      - name: Render 3D cutaway
+        run: |
+          mkdir -p out
+          node core/render/render-video.mjs projects/3d-car-engine-cutaway/index.html --aspect 16:9 --fps 30 --duration 12 --out out/3d-car-engine-cutaway.mp4 --out-poster out/3d-car-engine-cutaway.webp
+      - name: Upload MP4 and poster
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3d-car-engine-cutaway
+          path: |
+            out/3d-car-engine-cutaway.mp4
+            out/3d-car-engine-cutaway.webp
+          if-no-files-found: error
+          retention-days: 14
