@@ -5,6 +5,7 @@ on:
     paths:
       - "projects/3d-car-engine-cutaway/**"
       - ".github/workflows/3d-car-engine-cutaway.yml"
+      - "core/tests/run-all-tests.mjs"
   workflow_dispatch:
 permissions:
   contents: read
