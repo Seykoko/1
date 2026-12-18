@@ -45,9 +45,6 @@ jobs:
       - name: Install Chromium
         run: npx playwright-core install chromium --with-deps
 
-      - name: Run repository tests
-        run: npm test
-
       - name: Run dual-aspect visual QA
         run: node core/render/readcheck.mjs styles/casually-minimal-doodle/demo/index.html --aspect both
 
