@@ -1,19 +1,19 @@
 import bpy, math, random, os
 from mathutils import Vector
 
-# Adult male underarm grooming macro scene — 14 frames at 0.5 FPS (28 seconds).
+# Adult male underarm grooming macro scene — 5 seconds at 60 FPS (300 frames).
 random.seed(42)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 scene=bpy.context.scene
 scene.render.engine="BLENDER_EEVEE"
-scene.eevee.taa_render_samples=24
+scene.eevee.taa_render_samples=16
 scene.frame_start=1
-scene.frame_end=14
-scene.render.fps=1
-scene.render.fps_base=2.0
-scene.render.resolution_x=512
-scene.render.resolution_y=910
+scene.frame_end=300
+scene.render.fps=60
+scene.render.fps_base=1.0
+scene.render.resolution_x=1080
+scene.render.resolution_y=1920
 scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="PNG"
 scene.render.image_settings.color_mode="RGBA"
@@ -79,7 +79,7 @@ for k in range(1000):
     ob=tube("Underarm hair %03d"%k,[(x,y,z),(x+lean*0.45,y-0.025,z-length*0.48),(x+lean,y-0.04,z-length)],hairmat,random.uniform(0.004,0.008))
     # Real visible trim: animate each strand's curve thickness to zero in
     # small batches as the scissors pass through it. Curve bevel_depth is render-visible.
-    cut_frame=random.randint(4,13)
+    cut_frame=random.randint(45,255)
     ob.data.bevel_depth=ob.data.bevel_depth
     ob.data.keyframe_insert(data_path="bevel_depth",frame=1)
     ob.data.bevel_depth=0.0
@@ -113,13 +113,19 @@ def hinge_parent(blade, name):
 hinge_a=hinge_parent(blade_a,"Animated upper blade hinge")
 hinge_b=hinge_parent(blade_b,"Animated lower blade hinge")
 # Repeated, clearly visible snipping cycles over all 14 rendered frames.
-for frame,opening in [(1,0.02),(2,0.24),(3,0.42),(4,0.18),(5,0.02),
-                      (6,0.24),(7,0.42),(8,0.18),(9,0.02),
-                      (10,0.24),(11,0.42),(12,0.18),(13,0.02),(14,0.24)]:
+for frame in range(1,301,5):
+    # Smooth repeated scissor snips, 12-frame cycle.
+    phase=((frame-1)%12)/12.0
+    opening=0.04+0.38*(0.5-0.5*math.cos(2*math.pi*phase))
     hinge_a.rotation_euler.z=opening
     hinge_a.keyframe_insert(data_path="rotation_euler",frame=frame)
     hinge_b.rotation_euler.z=-opening
     hinge_b.keyframe_insert(data_path="rotation_euler",frame=frame)
+for obj in [hinge_a,hinge_b]:
+    if obj.animation_data and obj.animation_data.action:
+        for fc in obj.animation_data.action.fcurves:
+            for kp in fc.keyframe_points:
+                kp.interpolation='BEZIER'
 
 # Camera, soft key and cool fill to echo the supplied reference.
 bpy.ops.object.camera_add(location=(0.30,-7.7,1.10))
