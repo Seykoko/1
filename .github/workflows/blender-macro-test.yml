@@ -23,6 +23,8 @@ jobs:
         run: |
           mkdir -p out
           blender -b -t 2 --python projects/blender-macro-test/render.py
+          test "$(find out/frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 15
+          ffmpeg -y -framerate 3 -i out/frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -r 3 -t 5 out/blender-macro-5s.mp4
           test -s out/blender-macro-5s.mp4
           ffprobe -v error -show_entries format=duration -show_entries stream=r_frame_rate,nb_frames,width,height -of default=noprint_wrappers=1 out/blender-macro-5s.mp4
       - name: Upload MP4
