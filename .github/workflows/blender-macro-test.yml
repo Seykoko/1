@@ -1,4 +1,4 @@
-name: Blender 3D Macro Test 5s
+name: Blender 3D Render 28s
 on:
   push:
     branches: [main]
@@ -19,18 +19,33 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg libegl1 libgl1 libxrender1 libxext6 libsm6
-      - name: Render 15 frames and encode MP4
+      - name: Render 28 frames with automatic retries
         run: |
           mkdir -p out
-          blender -b -t 2 --python projects/blender-macro-test/render.py
-          test "$(find out/frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 15
-          ffmpeg -y -framerate 3 -i out/frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -r 3 -t 5 out/blender-macro-5s.mp4
-          test -s out/blender-macro-5s.mp4
-          ffprobe -v error -show_entries format=duration -show_entries stream=r_frame_rate,nb_frames,width,height -of default=noprint_wrappers=1 out/blender-macro-5s.mp4
+          for attempt in 1 2 3; do
+            echo "Blender render attempt $attempt/3"
+            rm -f out/frames/frame_*.png
+            if blender -b -t 2 --python projects/blender-macro-test/render.py; then
+              count="$(find out/frames -maxdepth 1 -name 'frame_*.png' | wc -l)"
+              if [ "$count" -eq 28 ]; then
+                break
+              fi
+              echo "Expected 28 frames, got $count"
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Render failed after 3 attempts"
+              exit 1
+            fi
+            sleep 5
+          done
+          test "$(find out/frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 28
+          ffmpeg -y -framerate 1 -i out/frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -r 1 -t 28 out/blender-macro-28s.mp4
+          test -s out/blender-macro-28s.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=r_frame_rate,nb_frames,width,height -of default=noprint_wrappers=1 out/blender-macro-28s.mp4
       - name: Upload MP4
         uses: actions/upload-artifact@v4
         with:
-          name: blender-3d-macro-5s
-          path: out/blender-macro-5s.mp4
+          name: blender-3d-macro-28s
+          path: out/blender-macro-28s.mp4
           if-no-files-found: error
           retention-days: 14
