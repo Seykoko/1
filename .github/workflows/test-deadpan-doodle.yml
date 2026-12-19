@@ -67,3 +67,5 @@ jobs:
             out/deadpan-doodle-9x16.webp
           if-no-files-found: error
           retention-days: 14
+
+# Re-run focused Deadpan Doodle render test.
