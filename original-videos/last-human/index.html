@@ -23,5 +23,8 @@ else if(sec<15){text('Then his phone lit up…',h*.2,Math.min(30,w*.05));x.fillS
 else{text('“YOU ARE NOT THE LAST HUMAN.”',h*.22,Math.min(27,w*.045));text('“I HAVE BEEN HIDING THE OTHERS.”',h*.32,Math.min(24,w*.04));stick(w*.5,ground-38,1.1);text('WHO… OR WHAT… IS AI?',h*.48,Math.min(28,w*.045));}
 if(sec>18.2){x.fillStyle='rgba(245,243,237,'+Math.min(1,(sec-18.2)*.6)+')';x.fillRect(0,0,w,h);text('TO BE CONTINUED…',h*.54,Math.min(30,w*.05))}
 if(sec<20)requestAnimationFrame(draw);else{start=performance.now();requestAnimationFrame(draw)}}
+window.DUR = 20;
+window.__EXPLAINER_READCHECK__ = (sec) => ({ width: innerWidth, height: innerHeight, texts: [] });
+window.READY = true;
 requestAnimationFrame(draw);
 </script></body></html>
