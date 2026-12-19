@@ -121,11 +121,9 @@ for frame in range(1,301,5):
     hinge_a.keyframe_insert(data_path="rotation_euler",frame=frame)
     hinge_b.rotation_euler.z=-opening
     hinge_b.keyframe_insert(data_path="rotation_euler",frame=frame)
-for obj in [hinge_a,hinge_b]:
-    if obj.animation_data and obj.animation_data.action:
-        for fc in obj.animation_data.action.fcurves:
-            for kp in fc.keyframe_points:
-                kp.interpolation='BEZIER'
+# Blender 5.0 uses layered Actions and no longer exposes Action.fcurves.
+# Blender's default keyframe interpolation is BEZIER, so no legacy F-curve
+# traversal is needed here.
 
 # Camera, soft key and cool fill to echo the supplied reference.
 bpy.ops.object.camera_add(location=(0.30,-7.7,1.10))
