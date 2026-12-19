@@ -68,7 +68,7 @@ shoulder=uv("Shoulder",(0.55,0.36,1.55),(0.88,0.70,0.88),skin,(0,0,math.radians(
 tube("Underarm natural fold",[(-0.18,-0.30,0.55),(0.22,-0.37,0.40),(0.64,-0.32,0.48),(0.96,-0.20,0.72)],skin_shadow,0.018)
 
 # Dense but individually visible dark hairs, rooted in the underarm hollow.
-for k in range(190):
+for k in range(1000):
     x=random.uniform(-0.18,0.88)
     z=random.uniform(0.30,0.95)
     y=-0.34+random.uniform(-0.035,0.025)
