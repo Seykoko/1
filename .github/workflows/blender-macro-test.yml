@@ -1,4 +1,4 @@
-name: Blender 3D Render 28s
+name: Blender 3D Render 5s 1080p 60FPS
 on:
   push:
     branches: [main]
@@ -12,14 +12,14 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - name: Install Blender and FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg libegl1 libgl1 libxrender1 libxext6 libsm6
-      - name: Render 14 frames at 0.5 FPS with automatic retries
+      - name: Render 300 frames at 1080p 60 FPS with automatic retries
         run: |
           mkdir -p out
           for attempt in 1 2 3; do
@@ -27,10 +27,10 @@ jobs:
             rm -f out/frames/frame_*.png
             if blender -b -t 2 --python projects/blender-macro-test/render.py; then
               count="$(find out/frames -maxdepth 1 -name 'frame_*.png' | wc -l)"
-              if [ "$count" -eq 14 ]; then
+              if [ "$count" -eq 300 ]; then
                 break
               fi
-              echo "Expected 14 frames, got $count"
+              echo "Expected 300 frames, got $count"
             fi
             if [ "$attempt" -eq 3 ]; then
               echo "Render failed after 3 attempts"
@@ -38,14 +38,14 @@ jobs:
             fi
             sleep 5
           done
-          test "$(find out/frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 14
-          ffmpeg -y -framerate 1/2 -i out/frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -r 1/2 -t 28 out/blender-macro-28s.mp4
-          test -s out/blender-macro-28s.mp4
+          test "$(find out/frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 300
+          ffmpeg -y -framerate 60 -i out/frames/frame_%04d.png -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 60 -t 5 out/blender-macro-5s-1080p60.mp4
+          test -s out/blender-macro-5s-1080p60.mp4
           ffprobe -v error -show_entries format=duration -show_entries stream=r_frame_rate,nb_frames,width,height -of default=noprint_wrappers=1 out/blender-macro-28s.mp4
       - name: Upload MP4
         uses: actions/upload-artifact@v4
         with:
-          name: blender-3d-macro-28s
+          name: blender-3d-macro-5s-1080p60
           path: out/blender-macro-28s.mp4
           if-no-files-found: error
           retention-days: 14
