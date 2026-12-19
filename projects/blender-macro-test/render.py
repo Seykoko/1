@@ -112,5 +112,5 @@ scene.camera.data.dof.focus_distance = 6.2
 scene.camera.data.dof.aperture_fstop = 5.6
 
 scene.frame_set(1)
-bpy.ops.wm.save_as_mainfile(filepath="/github/workspace/out/blender-macro-test.blend")
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("out/blender-macro-test.blend"))
 bpy.ops.render.render(animation=True)
