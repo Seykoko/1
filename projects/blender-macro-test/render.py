@@ -1,7 +1,7 @@
 import bpy, math, random, os
 from mathutils import Vector
 
-# Deterministic 5-second macro hair-growth test: 15 frames at 3 FPS.
+# Deterministic 28-second macro hair-growth render: 28 frames at 1 FPS.
 random.seed(19)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
@@ -10,8 +10,8 @@ scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE_NEXT" if hasattr(bpy.types, "BLENDER_EEVEE_NEXT") else "BLENDER_EEVEE"
 scene.eevee.taa_render_samples = 16 if hasattr(scene, "eevee") else 16
 scene.frame_start = 1
-scene.frame_end = 15
-scene.render.fps = 3
+scene.frame_end = 28
+scene.render.fps = 1
 scene.render.resolution_x = 512
 scene.render.resolution_y = 910
 scene.render.resolution_percentage = 100
@@ -81,7 +81,7 @@ for k in range(34):
     cu.bevel_depth = 0.001
     cu.keyframe_insert(data_path="bevel_depth", frame=1)
     cu.bevel_depth = 0.009
-    cu.keyframe_insert(data_path="bevel_depth", frame=15)
+    cu.keyframe_insert(data_path="bevel_depth", frame=28)
 
 # Camera and studio lighting.
 bpy.ops.object.camera_add(location=(0, -4.8, 4.6))
