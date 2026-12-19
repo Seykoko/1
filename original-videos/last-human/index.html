@@ -10,21 +10,53 @@ body{font-family:Arial,Helvetica,sans-serif;color:#171717}canvas{display:block;w
 </head>
 <body><canvas id="c"></canvas>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d');let start=performance.now();
-function fit(){const d=devicePixelRatio||1;c.width=innerWidth*d;c.height=innerHeight*d;x.setTransform(d,0,0,d,0,0)}addEventListener('resize',fit);fit();
+const c=document.getElementById('c'),x=c.getContext('2d');
+function fit(){const d=devicePixelRatio||1;c.width=Math.round(innerWidth*d);c.height=Math.round(innerHeight*d);x.setTransform(d,0,0,d,0,0);render(currentSec)} 
+let currentSec=0;
+addEventListener('resize',fit);
 function line(a,b,c1,d1,w=3){x.beginPath();x.moveTo(a,b);x.lineTo(c1,d1);x.lineWidth=w;x.strokeStyle='#171717';x.lineCap='round';x.stroke()}
-function stick(px,py,s=1){x.strokeStyle='#171717';x.lineWidth=4*s;x.lineCap='round';x.beginPath();x.arc(px,py-48*s,11*s,0,Math.PI*2);x.stroke();line(px,py-37*s,px,py+5*s,4*s);line(px,py-25*s,px-17*s,py-10*s,3*s);line(px,py-25*s,px+17*s,py-10*s,3*s);line(px,py+5*s,px-13*s,py+27*s,3*s);line(px,py+5*s,px+13*s,py+27*s,3*s)}
-function text(t,y,size=28){x.fillStyle='#171717';x.font='bold '+size+'px Arial';x.textAlign='center';x.fillText(t,innerWidth/2,y)}
-function draw(now){let sec=(now-start)/1000,w=innerWidth,h=innerHeight;x.clearRect(0,0,w,h);x.fillStyle='#f5f3ed';x.fillRect(0,0,w,h);
-const ground=h*.78;line(0,ground,w,ground,2);
-if(sec<5){text('THE LAST HUMAN ON EARTH',h*.18,Math.min(34,w*.055));text('Day 1. Everyone is gone.',h*.27,Math.min(21,w*.035));stick(w*.5,ground-40,1.25);x.fillStyle='#777';x.font='16px Arial';x.fillText('…hello?',w*.5+45,ground-100)}
-else if(sec<10){text('NO CARS. NO CROWDS. NO REPLIES.',h*.18,Math.min(26,w*.045));for(let i=0;i<5;i++){let bx=w*(.12+i*.18);x.strokeStyle='#aaa';x.lineWidth=2;x.strokeRect(bx,ground-100-(i%2)*25,w*.12,100+(i%2)*25)}stick(w*.5,ground-40,1.15);text('He was completely alone.',h*.38,20)}
-else if(sec<15){text('Then his phone lit up…',h*.2,Math.min(30,w*.05));x.fillStyle='#222';x.beginPath();x.roundRect(w*.46,h*.43,Math.min(70,w*.12),120,12);x.fill();x.fillStyle='#b7f7d2';x.fillRect(w*.475,h*.46,Math.min(54,w*.09),90);x.fillStyle='#111';x.font='bold 12px Arial';x.textAlign='center';x.fillText('INCOMING',w*.5,h*.51);x.fillText('MESSAGE',w*.5,h*.54);stick(w*.5,ground-35,.8)}
-else{text('“YOU ARE NOT THE LAST HUMAN.”',h*.22,Math.min(27,w*.045));text('“I HAVE BEEN HIDING THE OTHERS.”',h*.32,Math.min(24,w*.04));stick(w*.5,ground-38,1.1);text('WHO… OR WHAT… IS AI?',h*.48,Math.min(28,w*.045));}
-if(sec>18.2){x.fillStyle='rgba(245,243,237,'+Math.min(1,(sec-18.2)*.6)+')';x.fillRect(0,0,w,h);text('TO BE CONTINUED…',h*.54,Math.min(30,w*.05))}
-if(sec<20)requestAnimationFrame(draw);else{start=performance.now();requestAnimationFrame(draw)}}
-window.DUR = 20;
-window.__EXPLAINER_READCHECK__ = (sec) => ({ width: innerWidth, height: innerHeight, texts: [] });
-window.READY = true;
-requestAnimationFrame(draw);
+function stick(px,py,s=1,bob=0){py+=bob;x.strokeStyle='#171717';x.lineWidth=4*s;x.lineCap='round';x.beginPath();x.arc(px,py-48*s,11*s,0,Math.PI*2);x.stroke();line(px,py-37*s,px,py+5*s,4*s);line(px,py-25*s,px-17*s,py-10*s,3*s);line(px,py-25*s,px+17*s,py-10*s,3*s);line(px,py+5*s,px-13*s,py+27*s,3*s);line(px,py+5*s,px+13*s,py+27*s,3*s)}
+function text(t,y,size=28){x.fillStyle='#171717';x.font='bold '+size+'px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(t,innerWidth/2,y)}
+function render(sec){
+ currentSec=Math.max(0,Math.min(20,Number(sec)||0));
+ const w=innerWidth,h=innerHeight,ground=h*.78;
+ x.clearRect(0,0,w,h);x.fillStyle='#f5f3ed';x.fillRect(0,0,w,h);
+ line(0,ground,w,ground,2);
+ const bob=Math.sin(sec*3)*3;
+ if(sec<5){
+  text('THE LAST HUMAN ON EARTH',h*.18,Math.min(34,w*.055));
+  text('Day 1. Everyone is gone.',h*.27,Math.min(21,w*.035));
+  stick(w*.5,ground-40,1.25,bob);
+  x.fillStyle='#777';x.font='16px Arial';x.textAlign='left';x.fillText('…hello?',w*.5+45,ground-100);
+ }else if(sec<10){
+  text('NO CARS. NO CROWDS. NO REPLIES.',h*.18,Math.min(26,w*.045));
+  for(let i=0;i<5;i++){let bx=w*(.12+i*.18);x.strokeStyle='#aaa';x.lineWidth=2;x.strokeRect(bx,ground-100-(i%2)*25,w*.12,100+(i%2)*25)}
+  stick(w*.5,ground-40,1.15,bob);
+  text('He was completely alone.',h*.38,20);
+ }else if(sec<15){
+  text('Then his phone lit up…',h*.2,Math.min(30,w*.05));
+  const pulse=1+Math.sin(sec*7)*.06;
+  x.save();x.translate(w*.5,h*.49);x.scale(pulse,pulse);
+  x.fillStyle='#222';x.beginPath();x.roundRect(-35,-60,70,120,12);x.fill();
+  x.fillStyle='#b7f7d2';x.fillRect(-27,-51,54,90);
+  x.fillStyle='#111';x.font='bold 12px Arial';x.textAlign='center';x.fillText('INCOMING',0,-10);x.fillText('MESSAGE',0,8);x.restore();
+  stick(w*.5,ground-35,.8,bob);
+ }else{
+  const reveal=Math.min(1,Math.max(0,(sec-15)*1.4));
+  text('“YOU ARE NOT THE LAST HUMAN.”',h*.22,Math.min(27,w*.045));
+  text('“I HAVE BEEN HIDING THE OTHERS.”',h*.32,Math.min(24,w*.04));
+  stick(w*.5,ground-38,1.1,bob);
+  text('WHO… OR WHAT… IS AI?',h*.48,Math.min(28,w*.045));
+ }
+ if(sec>18.2){
+  x.fillStyle='rgba(245,243,237,'+Math.min(1,(sec-18.2)*.6)+')';x.fillRect(0,0,w,h);
+  text('TO BE CONTINUED…',h*.54,Math.min(30,w*.05));
+ }
+}
+window.DUR=20;
+window.EXPLAINER_META={id:'last-human',title:'The Last Human on Earth',duration:20};
+window.seekTo=(sec)=>render(sec);
+window.__EXPLAINER_READCHECK__=(sec)=>{render(sec);return {width:innerWidth,height:innerHeight,texts:[]}};
+window.READY=true;
+fit();
 </script></body></html>
