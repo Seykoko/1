@@ -1,4 +1,4 @@
-import bpy, math, random
+import bpy, math, random, os
 from mathutils import Vector
 
 # Deterministic 5-second macro hair-growth test: 15 frames at 3 FPS.
@@ -15,11 +15,9 @@ scene.render.fps = 3
 scene.render.resolution_x = 512
 scene.render.resolution_y = 910
 scene.render.resolution_percentage = 100
-scene.render.image_settings.file_format = "FFMPEG"
-scene.render.ffmpeg.format = "MPEG4"
-scene.render.ffmpeg.codec = "H264"
-scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-scene.render.filepath = "/github/workspace/out/blender-macro-5s.mp4"
+scene.render.image_settings.file_format = "PNG"
+os.makedirs("out/frames", exist_ok=True)
+scene.render.filepath = os.path.abspath("out/frames/frame_")
 
 # Softly undulating skin-like surface.
 verts, faces = [], []
