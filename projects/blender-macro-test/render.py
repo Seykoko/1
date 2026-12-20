@@ -1,7 +1,7 @@
 import bpy, math, random, os
 from mathutils import Vector
 
-# Adult male underarm grooming macro scene — 5 seconds at 60 FPS (300 frames).
+# Blender macro test scene — 10 seconds at 1 FPS (10 frames).
 random.seed(42)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
@@ -9,8 +9,8 @@ scene=bpy.context.scene
 scene.render.engine="BLENDER_EEVEE"
 scene.eevee.taa_render_samples=16
 scene.frame_start=1
-scene.frame_end=300
-scene.render.fps=60
+scene.frame_end=10
+scene.render.fps=1
 scene.render.fps_base=1.0
 scene.render.resolution_x=1080
 scene.render.resolution_y=1920
@@ -113,7 +113,7 @@ def hinge_parent(blade, name):
 hinge_a=hinge_parent(blade_a,"Animated upper blade hinge")
 hinge_b=hinge_parent(blade_b,"Animated lower blade hinge")
 # Repeated, clearly visible snipping cycles over all 14 rendered frames.
-for frame in range(1,301,5):
+for frame in range(1,11,1):
     # Smooth repeated scissor snips, 12-frame cycle.
     phase=((frame-1)%12)/12.0
     opening=0.04+0.38*(0.5-0.5*math.cos(2*math.pi*phase))
