@@ -79,7 +79,7 @@ for k in range(1000):
     ob=tube("Underarm hair %03d"%k,[(x,y,z),(x+lean*0.45,y-0.025,z-length*0.48),(x+lean,y-0.04,z-length)],hairmat,random.uniform(0.004,0.008))
     # Real visible trim: animate each strand's curve thickness to zero in
     # small batches as the scissors pass through it. Curve bevel_depth is render-visible.
-    cut_frame=random.randint(45,255)
+    cut_frame=random.randint(3,9)
     ob.data.bevel_depth=ob.data.bevel_depth
     ob.data.keyframe_insert(data_path="bevel_depth",frame=1)
     ob.data.bevel_depth=0.0
@@ -112,9 +112,9 @@ def hinge_parent(blade, name):
 
 hinge_a=hinge_parent(blade_a,"Animated upper blade hinge")
 hinge_b=hinge_parent(blade_b,"Animated lower blade hinge")
-# Repeated, clearly visible snipping cycles over all 14 rendered frames.
+# Repeated, clearly visible snipping cycles over all 10 rendered frames.
 for frame in range(1,11,1):
-    # Smooth repeated scissor snips, 12-frame cycle.
+    # Smooth repeated scissor snips across the 10-frame test.
     phase=((frame-1)%12)/12.0
     opening=0.04+0.38*(0.5-0.5*math.cos(2*math.pi*phase))
     hinge_a.rotation_euler.z=opening
