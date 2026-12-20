@@ -69,3 +69,4 @@ jobs:
           retention-days: 14
 
 # Re-run focused Deadpan Doodle render test.
+# Trigger a fresh validation run.
