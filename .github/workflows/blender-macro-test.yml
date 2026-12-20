@@ -29,11 +29,11 @@ jobs:
           test "$count" -eq 10
           ffmpeg -y -framerate 1 -i out/frames/frame_%04d.png -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 1 -t 10 out/blender-macro-10s-1080p1.mp4
           test -s out/blender-macro-10s-1080p1.mp4
-          ffprobe -v error -show_entries format=duration -show_entries stream=r_frame_rate,nb_frames,width,height -of default=noprint_wrappers=1 out/blender-macro-5s-1080p60.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=r_frame_rate,nb_frames,width,height -of default=noprint_wrappers=1 out/blender-macro-10s-1080p1.mp4
       - name: Upload MP4
         uses: actions/upload-artifact@v4
         with:
           name: blender-3d-macro-10s-1080p1
-          path: out/blender-macro-5s-1080p60.mp4
+          path: out/blender-macro-10s-1080p1.mp4
           if-no-files-found: error
           retention-days: 14
